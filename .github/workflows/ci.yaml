@@ -62,8 +62,20 @@ jobs:
         env:
           CROC_RELAY: localhost:9009
           SHARE_SECRET_SELF: ci-test-secret-1
+          XDG_SESSION_TYPE: x11
+          CLIPBOARD_CALLS: /tmp/share-clipboard-called
         run: |
           set -euo pipefail
+          # A real croc send must not invoke its platform clipboard helper.
+          # Replace xclip with a recorder so a regression cannot touch a clipboard.
+          mkdir -p /tmp/share-clipboard-bin
+          cat > /tmp/share-clipboard-bin/xclip <<'EOF'
+          #!/bin/sh
+          cat >/dev/null
+          : > "$CLIPBOARD_CALLS"
+          EOF
+          chmod +x /tmp/share-clipboard-bin/xclip
+          export PATH="/tmp/share-clipboard-bin:$PATH"
           # code derivation is deterministic
           [ "$(./share code --friend self)" = "$(./share code --friend self)" ]
 
@@ -76,6 +88,7 @@ jobs:
           # the gates printed
           grep -q '\[1/3\] code for self' /tmp/push.log
           grep -q 'rotates at UTC midnight' /tmp/push.log
+          test ! -e "$CLIPBOARD_CALLS"
 
       - name: Round trip — --dest overrides SHARE_PULL_DIR
         env:

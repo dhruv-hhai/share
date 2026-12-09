@@ -17,4 +17,4 @@ printf 'share: [1/3] code for %s today: %s  (rotates at UTC midnight — in %dh%
 printf 'share: [2/3] opening room at the relay (unclaimed rooms die after ~3h)\n' >&2
 printf 'share:       plain croc works too:  croc --yes %s\n' "$CROC_SECRET" >&2
 printf 'share: [3/3] waiting for %s to pull — transfer starts the moment they do (one pull per push; rerun to send again)\n' "$f" >&2
-croc --yes send "${p[@]}"   # not exec — the lock trap must fire when the push ends
+croc --disable-clipboard --yes send "${p[@]}"   # not exec — the lock trap must fire when the push ends
