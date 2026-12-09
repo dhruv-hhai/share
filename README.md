@@ -38,6 +38,8 @@ share push --friend bob ./notes
 share pull --friend alice
 ```
 
+Sending files, including background sync, leaves your clipboard unchanged.
+
 ![A real terminal recording of pairing, sending and receiving a folder](.github/share.gif)
 
 ## Two-way sync
